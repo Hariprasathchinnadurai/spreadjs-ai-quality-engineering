@@ -27,7 +27,7 @@ This document specifies the formal test cases (70 total scenarios) covering the 
 ### Cell Operations (REQ-CELL-01 to REQ-CELL-15)
 | Test ID | Requirement ID | Risk ID | Title | Priority | Preconditions | Test Data | Execution Steps | Expected Result | Test Type | Automation Feasibility | Recommended Layer | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| TC-006 | REQ-CELL-01 | RSK-01 | Set String Value in Cell | High | Workbook initialized | Cell B2, Value: "Laptop" | Set value via API and read back | Cell B2 returns "Laptop" | Functional | Very High | Component API | NOT RUN |
+| TC-006 | REQ-CELL-01 | RSK-01 | Set String Value in Cell | High | Workbook initialized | Cell A2 (Product), Value: "Laptop" | Set value via API and read back | Cell A2 returns "Laptop" | Functional | Very High | Component API | NOT RUN |
 | TC-007 | REQ-CELL-02 | RSK-01 | Set Numeric Quantity in Cell | High | Workbook initialized | Cell B2, Value: 3 | Set numeric value and read back | Cell B2 returns numeric 3 | Functional | Very High | Component API | NOT RUN |
 | TC-008 | REQ-CELL-03 | RSK-01 | Set Numeric Price in Cell | High | Workbook initialized | Cell C2, Value: 50000 | Set numeric price and read back | Cell C2 returns numeric 50000 | Functional | Very High | Component API | NOT RUN |
 | TC-009 | REQ-CELL-04 | RSK-04 | Update Quantity and Check Row Total | High | Workbook initialized | B2: 3, C2: 50000 | Set B2=3, C2=50000, read D2 | D2 evaluates to 150000 | Functional | Very High | Component API | NOT RUN |

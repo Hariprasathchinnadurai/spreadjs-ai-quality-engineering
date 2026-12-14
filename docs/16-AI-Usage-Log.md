@@ -2,7 +2,7 @@
 
 ## Document Control
 - **Document ID:** DOC-16-AI-USAGE-LOG
-- **Version:** 1.3.0
+- **Version:** 1.5.0
 - **Author:** Hariprasath Chinnadurai
 - **Document Status:** Draft / Phase 2A Complete
 
@@ -21,6 +21,8 @@ Record AI assistance interactions, prompt engineering strategies, and model outp
 | 2026-12-14 | Phase 3: Requirements, Risk Assessment & Test Design | GitHub Copilot / Senior QA Architect | Created formal requirements (REQ-WB to REQ-ACC), numerical risk register, 70 formal test scenarios (TC-001 to TC-070), 25 initial automated tests, RTM, automation strategy, corrected exploratory report, and created defect register (`docs/18-Defect-Register.md`) for static code review findings. |
 | 2026-12-14 | Phase 4A: Core Framework & Smoke Tests | GitHub Copilot / Senior SDET | Implemented strongly typed JSON locators (`LocatorProvider.ts`), Page Object Model (`SpreadJSLabPage.ts`), custom Playwright fixtures (`test.fixture.ts`), and 5 smoke tests (`workbook.spec.ts`). Verified tsc, build, and Playwright execution. |
 | 2026-12-14 | Phase 4A Quality Correction & Final Closure | GitHub Copilot / Senior SDET | Replaced fs-based locator loading with validated typed JSON import, enabled `"strict": true` (no type errors, no `any`/unsafe casts), confirmed JSON repository as single source of truth, updated docs. Results: tsc exit 0, build exit 0, Playwright 6 passed (20.9s). Bundle size (~6 MB) recorded as a performance observation, not a defect. Human review of AI output was required: the first correction pass left casts in the validator, which were removed. |
+| 2026-12-14 | Phase 4B.5: Defect Resolution and Regression | GitHub Copilot / Senior SDET | Preserved pre-fix traces (re-captured because the originals were overwritten), fixed BUG-004 with the documented `Worksheet.clear(..., StorageType.data)` and BUG-001 via a shared `writeSampleData` function after explicit owner approval, added TC-034 and cycle tests. Results: tsc exit 0, build exit 0, toolbar 10 passed, full suite 40 passed (38 project + 2 scaffold). Human review points: the original BUG-001 hypothesis (missing D5 formula) was wrong and was corrected by runtime evidence; BUG-003 was kept as an observation. |
+| 2026-12-14 | Phase 4B.6: Framework Quality Gate and Closure | GitHub Copilot / Senior SDET | Reviewed the framework against the quality checklist, added a representative formatting-preservation test, set failure-evidence capture in the Playwright config, statically inspected the production bundle for the dev-only `window.GC` bridge (runtime check left pending), reconciled RTM counts and ran the final regression: tsc exit 0, build exit 0, 41 passed (39 project + 2 scaffold). Human review points: the RTM statement of 47 requirements was found to be wrong (70 rows) and corrected by annotation; the BUG-002 timer and internal-DOM selector were recorded as accepted exceptions. |
 
 ## 3. Revision History
 | Version | Date | Author | Description |
@@ -29,3 +31,5 @@ Record AI assistance interactions, prompt engineering strategies, and model outp
 | 1.1.0 | 2026-12-13 | Hariprasath Chinnadurai | Added Phase 1 Quality Gate log entry |
 | 1.2.0 | 2026-12-13 | Hariprasath Chinnadurai | Added Phase 2A SpreadJS integration log entry |
 | 1.3.0 | 2026-12-14 | Hariprasath Chinnadurai | Added Phase 4A quality correction and closure log entry |
+| 1.4.0 | 2026-12-14 | Hariprasath Chinnadurai | Added Phase 4B.5 defect resolution log entry |
+| 1.5.0 | 2026-12-14 | Hariprasath Chinnadurai | Added Phase 4B.6 quality gate log entry |

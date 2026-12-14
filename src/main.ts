@@ -2,6 +2,17 @@ import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 import * as GC from '@mescius/spread-sheets';
 import './style.css';
 
+declare global {
+  interface Window {
+    // Dev-only test bridge: lets the Playwright adapter call GC.Spread.Sheets.findControl().
+    GC?: typeof GC;
+  }
+}
+
+if (import.meta.env.DEV) {
+  window.GC = GC;
+}
+
 document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
   <div class="qa-app">
     <header class="qa-lab-header">
@@ -24,7 +35,28 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
 
 let spread: GC.Spread.Sheets.Workbook | undefined;
 
+// Single source of the sample dataset (rows 2-5): data rows, multiplication formulas, Grand Total label and SUM formula.
+function writeSampleData(sheet: GC.Spread.Sheets.Worksheet) {
+  const sampleData = [
+    ['Laptop', 2, 50000],
+    ['Mouse', 5, 500],
+    ['Keyboard', 3, 1000]
+  ];
+
+  sampleData.forEach((row, idx) => {
+    const r = idx + 1;
+    sheet.setValue(r, 0, row[0]);
+    sheet.setValue(r, 1, row[1]);
+    sheet.setValue(r, 2, row[2]);
+    sheet.setFormula(r, 3, `=B${r + 1}*C${r + 1}`);
+  });
+
+  sheet.setValue(4, 0, 'Grand Total');
+  sheet.setFormula(4, 3, '=SUM(D2:D4)');
+}
+
 function initializeSpreadJS() {
+  if (spread) return;
   const container = document.getElementById('spreadsheet');
   if (!container) return;
 
@@ -51,24 +83,8 @@ function initializeSpreadJS() {
     }
 
     // Set sample data
-    const sampleData = [
-      ['Laptop', 2, 50000],
-      ['Mouse', 5, 500],
-      ['Keyboard', 3, 1000]
-    ];
+    writeSampleData(sheet);
 
-    sampleData.forEach((row, idx) => {
-      const r = idx + 1;
-      sheet.setValue(r, 0, row[0]);
-      sheet.setValue(r, 1, row[1]);
-      sheet.setValue(r, 2, row[2]);
-      sheet.setFormula(r, 3, `=B${r + 1}*C${r + 1}`);
-    });
-
-    // Grand total row
-    sheet.setValue(4, 0, 'Grand Total');
-    sheet.setFormula(4, 3, '=SUM(D2:D4)');
-    
     const totalStyle = new GC.Spread.Sheets.Style();
     totalStyle.font = 'bold 11pt sans-serif';
     sheet.setStyle(4, 0, totalStyle);
@@ -103,20 +119,7 @@ function updateStatus(message: string, isReady: boolean) {
 document.getElementById('load-sample-btn')?.addEventListener('click', () => {
   if (!spread) return;
   const sheet = spread.getActiveSheet();
-  sheet.setValue(1, 0, 'Laptop');
-  sheet.setValue(1, 1, 2);
-  sheet.setValue(1, 2, 50000);
-  sheet.setFormula(1, 3, '=B2*C2');
-
-  sheet.setValue(2, 0, 'Mouse');
-  sheet.setValue(2, 1, 5);
-  sheet.setValue(2, 2, 500);
-  sheet.setFormula(2, 3, '=B3*C3');
-
-  sheet.setValue(3, 0, 'Keyboard');
-  sheet.setValue(3, 1, 3);
-  sheet.setValue(3, 2, 1000);
-  sheet.setFormula(3, 3, '=B4*C4');
+  writeSampleData(sheet);
 
   updateStatus('Sample Data Loaded', true);
 });
@@ -124,12 +127,8 @@ document.getElementById('load-sample-btn')?.addEventListener('click', () => {
 document.getElementById('reset-btn')?.addEventListener('click', () => {
   if (!spread) return;
   const sheet = spread.getActiveSheet();
-  for (let r = 1; r <= 4; r++) {
-    sheet.setValue(r, 0, null);
-    sheet.setValue(r, 1, null);
-    sheet.setValue(r, 2, null);
-    sheet.setValue(r, 3, null);
-  }
+  // Clears values and formulas in A2:D5 (data only), keeping cell styles.
+  sheet.clear(1, 0, 4, 4, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
   updateStatus('Workbook Reset', true);
 });
 
