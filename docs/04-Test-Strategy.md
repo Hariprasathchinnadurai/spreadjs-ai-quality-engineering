@@ -2,9 +2,9 @@
 
 ## Document Control
 - **Document ID:** DOC-04-TEST-STRATEGY
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Author:** Hariprasath Chinnadurai
-- **Document Status:** Complete (Phase 1)
+- **Document Status:** Complete (Phase 3)
 
 ---
 
@@ -27,3 +27,4 @@ Testing pyramid execution: Unit/Component tests -> Integration API tests -> E2E 
 | Version | Date | Author | Description |
 | :--- | :--- | :--- | :--- |
 | 1.0.0 | 2026-12-13 | Hariprasath Chinnadurai | Initial draft for Phase 1 |
+| 1.1.0 | 2026-12-14 | Hariprasath Chinnadurai | Aligned with Phase 3 multi-layer test strategy and automation architecture |
