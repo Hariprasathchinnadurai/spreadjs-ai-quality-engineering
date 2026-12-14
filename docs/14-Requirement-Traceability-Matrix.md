@@ -2,9 +2,9 @@
 
 ## Document Control
 - **Document ID:** DOC-14-REQUIREMENT-TRACEABILITY-MATRIX
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Author:** Hariprasath Chinnadurai
-- **Document Status:** Complete (Phase 3)
+- **Document Status:** Complete (Phase 3); execution status updated for Phase 4A
 
 ---
 
@@ -47,8 +47,8 @@ This matrix maps requirements to associated risks, test case IDs, automation pri
 | **REQ-FORM-08** | Division by Zero Error Handling | RSK-04 | TC-028 | Medium | Component API | NOT RUN |
 | **REQ-FORM-09** | Circular Reference Detection | RSK-04 | TC-029 | Low | Component API | NOT RUN |
 | **REQ-FORM-10** | Unknown Function Formula Error | RSK-04 | TC-030 | Low | Component API | NOT RUN |
-| **REQ-DATA-01** | Load Sample Data Button | RSK-05 | TC-031, TC-033, TC-035 | High | DOM + API | NOT RUN |
-| **REQ-DATA-02** | Reset Workbook Button | RSK-05 | TC-032, TC-034, TC-035 | High | DOM + API | NOT RUN |
+| **REQ-DATA-01** | Load Sample Data Button | RSK-05 | TC-031, TC-033, TC-035 | High | DOM + API | PARTIAL (UI status text only, Phase 4A smoke; cell data not yet verified) |
+| **REQ-DATA-02** | Reset Workbook Button | RSK-05 | TC-032, TC-034, TC-035 | High | DOM + API | PARTIAL (UI status text only, Phase 4A smoke; cell data not yet verified) |
 | **REQ-DATA-03** | Repeated Load Sample Consistency | RSK-05 | TC-033 | Medium | DOM + API | NOT RUN |
 | **REQ-DATA-04** | Repeated Reset Consistency | RSK-05 | TC-034 | Medium | DOM + API | NOT RUN |
 | **REQ-DATA-05** | Load Sample After Reset | RSK-05 | TC-035 | High | DOM + API | NOT RUN |
@@ -57,12 +57,12 @@ This matrix maps requirements to associated risks, test case IDs, automation pri
 | **REQ-DATA-08** | Undo/Redo Operation Support | RSK-05 | TC-038 | Low | Component API | PROPOSED |
 | **REQ-DATA-09** | Data Export to JSON Format | RSK-05 | TC-039 | Low | Component API | PROPOSED |
 | **REQ-DATA-10** | Data Import from JSON Format | RSK-05 | TC-040 | Low | Component API | PROPOSED |
-| **REQ-UI-01** | Header Title & Subtitle Rendering | RSK-06 | TC-041 | High | DOM (`getByTestId`) | NOT RUN |
-| **REQ-UI-02** | Status Indicator Initialization Text | RSK-06 | TC-042 | High | DOM (`getByTestId`) | NOT RUN |
-| **REQ-UI-03** | Status Indicator CSS Ready Class | RSK-06 | TC-043 | High | DOM (`getByTestId`) | NOT RUN |
-| **REQ-UI-04** | Load Sample Button Test ID | RSK-06 | TC-044 | High | DOM (`getByTestId`) | NOT RUN |
-| **REQ-UI-05** | Reset Button Test ID | RSK-06 | TC-045 | High | DOM (`getByTestId`) | NOT RUN |
-| **REQ-UI-06** | Spreadsheet Container Test ID | RSK-06 | TC-046 | High | DOM (`getByTestId`) | NOT RUN |
+| **REQ-UI-01** | Header Title & Subtitle Rendering | RSK-06 | TC-041 | High | DOM (`getByTestId`) | PASS (Phase 4A smoke) |
+| **REQ-UI-02** | Status Indicator Initialization Text | RSK-06 | TC-042 | High | DOM (`getByTestId`) | PASS (Phase 4A smoke) |
+| **REQ-UI-03** | Status Indicator CSS Ready Class | RSK-06 | TC-043 | High | DOM (`getByTestId`) | PASS (asserted in TC-042 smoke test; no standalone test) |
+| **REQ-UI-04** | Load Sample Button Test ID | RSK-06 | TC-044 | High | DOM (`getByTestId`) | PASS (Phase 4A smoke) |
+| **REQ-UI-05** | Reset Button Test ID | RSK-06 | TC-045 | High | DOM (`getByTestId`) | PASS (Phase 4A smoke) |
+| **REQ-UI-06** | Spreadsheet Container Test ID | RSK-06 | TC-046 | High | DOM (`getByTestId`) | PASS (Phase 4A smoke) |
 | **REQ-UI-07** | Row Count Info Display | RSK-06 | TC-047 | Medium | DOM (`getByTestId`) | NOT RUN |
 | **REQ-UI-08** | Responsive Layout on Resize | RSK-06 | TC-048 | Medium | DOM / Viewport | NOT RUN |
 | **REQ-UI-09** | Button Hover and Active States | RSK-06 | TC-049 | Low | DOM | NOT RUN |
@@ -94,3 +94,12 @@ This matrix maps requirements to associated risks, test case IDs, automation pri
 - **Total Requirements:** 47 distinct requirements across 9 categories.
 - **Test Coverage:** All 47 requirements are mapped to at least one test case.
 - **Coverage Gaps:** Undo/Redo operations (`REQ-DATA-08`), JSON import/export (`REQ-DATA-09`, `REQ-DATA-10`), and large dataset rendering (`REQ-PERF-04`) are classified as *Proposed* features and marked as unverified / out-of-scope for the core QA Lab baseline.
+
+## 4. Execution Status Update (Phase 4A)
+Smoke run on 2026-12-14 (`npx playwright test tests/smoke/workbook.spec.ts --project=chromium`): 6 passed, 0 failed. Statuses PASS for REQ-UI-01, 02, 04, 05, 06 and REQ-UI-03 (class `ready` asserted within the TC-042 test; no standalone TC-043 test). REQ-DATA-01/02 are PARTIAL: only UI status text is verified; cell data verification remains for later phases. All other requirements remain NOT RUN.
+
+## 5. Revision History
+| Version | Date | Author | Description |
+| :--- | :--- | :--- | :--- |
+| 1.0.0 | 2026-12-14 | Hariprasath Chinnadurai | Initial RTM (Phase 3) |
+| 1.1.0 | 2026-12-14 | Hariprasath Chinnadurai | Updated execution status from Phase 4A smoke results |

@@ -1,0 +1,28 @@
+{
+  "heading": {
+    "type": "role",
+    "role": "heading",
+    "name": "SpreadJS QA Lab",
+    "level": 1
+  },
+  "statusIndicator": {
+    "type": "testid",
+    "value": "status-indicator"
+  },
+  "loadSampleBtn": {
+    "type": "testid",
+    "value": "load-sample-btn"
+  },
+  "resetBtn": {
+    "type": "testid",
+    "value": "reset-btn"
+  },
+  "rowCountInfo": {
+    "type": "testid",
+    "value": "row-count-info"
+  },
+  "spreadsheetContainer": {
+    "type": "testid",
+    "value": "spreadsheet-container"
+  }
+}
