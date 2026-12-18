@@ -2,9 +2,9 @@
 
 ## Document Control
 - **Document ID:** DOC-PROJECT-STATUS
-- **Version:** 1.6.0
+- **Version:** 1.13.0
 - **Author:** Hariprasath Chinnadurai
-- **Document Status:** Complete / Phase 4B Closed
+- **Document Status:** Conditional Pass: supported Chromium/firefox verification and visual/security/performance gates pass; hosted CI and 4-worker Firefox stability remain blockers
 
 ---
 
@@ -46,6 +46,92 @@
 4. Final regression (Chromium): `npx tsc --noEmit` exit 0; `npm run build` exit 0; toolbar suite 10 passed (25.7s); full suite 40 passed (1.0m) = 38 project tests + 2 Playwright scaffold tests (`tests/example.spec.ts`).
 5. Known limitations: tests require the dev server (dev-only `window.GC` bridge); Chromium only; no auto-scroll; BUG-002 regression uses SpreadJS-internal DOM; no committed formatting-preservation test.
 
+## Completed Tasks (Phase 4D)
+1. Historical Phase 4D projects were `unit`, `chromium`, `firefox`, and `webkit` (browser projects excluded unit tests); the reporter used list plus HTML (`open: 'never'`).
+2. Scaffold `tests/example.spec.ts` retired (external site, no project coverage); history preserved in Git, deletion not staged.
+3. Browser binaries verified installed (chromium-1259, firefox-1586, webkit-2405); no installation needed.
+4. Results (separate runs): unit 9/9 (2.0s); chromium 50/50 (1.6m); firefox 49/50 then 50/50 on full re-run (4.4m, 4.2m); webkit 23/50 (4.1m); combined `npx playwright test` 159 tests: 132 passed, 27 failed, 0 skipped (9.4m). 59 unique scenarios; 159 executions.
+5. Findings: Firefox - one non-reproducible context-teardown timeout (flaky / environment, passes 24/24 in isolation); WebKit - 27 mouse-driven tests fail because SpreadJS 19.2.6 ignores mouse input in Playwright's WebKit build on Windows (browser compatibility issue, evidence in `docs/17-Framework-Implementation.md` section 3.8); not skipped or masked.
+6. RTM (70 rows): 30 PASS, 1 FAIL (REQ-COMP-03 WebKit), 3 PARTIAL, 32 NOT RUN, 4 PROPOSED.
+7. Open items: WebKit mouse-interaction coverage not achieved; production `window.GC` runtime verification still pending (manual: `npm run build`, `npx vite preview --port 4173`, `typeof window.GC`); BUG-002 regression test keeps its internal-DOM selector and timer fence (no supported alternative).
+8. Phase 4D status: Chromium and Firefox gates pass; the WebKit compatibility failure is documented, so the cross-browser gate is **not fully passed**.
+
+## Phase 4D Closure / Supported Browser Scope (Phase 5A)
+- Owner decision: WebKit is excluded from supported/default browser testing. Its historical result remains **23/50 passed, 27/50 failed**, unresolved and not fixed. See `docs/18-Defect-Register.md` (WEBKIT-001) and RTM REQ-COMP-03.
+- Default Playwright projects are now `unit`, `chromium` and `firefox`; unit tests run once and browser projects exclude them.
+- Historical Phase 4D evidence in `evidence/phase-4d/` is preserved locally and remains git-ignored.
+- No complete regression suite was run for this scope-only config change.
+
+## Completed Tasks (Phase 5A)
+1. Added typed healing contracts and `DEFAULT_HEALING_CONFIG` (`mode: 'OFF'`); no healing engine or runtime fallback resolution was implemented.
+2. Added optional, backward-compatible fallback and expected-identity metadata to the existing JSON locator repository for the Load Sample and Reset buttons. Primary locator values remain in JSON; no locator values are duplicated in TypeScript.
+3. Documented modes, candidate validation, failure classification, audit and security policies in `docs/19-Self-Healing-Architecture.md`.
+4. Verification: `npx tsc --noEmit` exit 0; `npm run build` exit 0 (final build 10.45s); Chromium smoke 6 passed (31.7s), exit 0.
+5. Limitations: fallback metadata is not runtime-validated or executed yet; default mode is OFF; WebKit remains unresolved/out of scope; production `window.GC` runtime verification remains pending.
+6. No full regression suite was rerun for Phase 5A.
+
+## Phase 5B Controlled Fallback Resolution
+- Implemented `HealingEngine` and explicit asynchronous `LocatorProvider.resolveAsync()` in `OFF`, `OBSERVE`, and `CONTROLLED` modes.
+- Runtime JSON validation now checks fallback definitions, identity metadata and duplicate fallbacks.
+- Synthetic Chromium suite: 11/11 passed (9.0s). Chromium smoke suite: 6/6 passed (20.7s).
+- Verification: `npx tsc --noEmit` exit 0; `npm run build` exit 0.
+- Remaining limitation: no confidence scoring, audit sink integration or page-action integration; no complete regression suite rerun.
+
+## Phase 5C Confidence Scoring
+- Implemented deterministic `ConfidenceScorer.ts`: approved fallback 20, accessible-name match 25, role match 20, tag match 15, unique 10, visible/enabled 10; default threshold 90.
+- Added 12 browser-independent unit tests and integrated detailed confidence results into browser healing candidates.
+- Mandatory safety gates remain separate from the threshold: unapproved, ambiguous, identity-mismatch, hidden, disabled, and missing mandatory identity evidence reject even at a high score.
+- Verification: `npx tsc --noEmit` exit 0; `npm run build` exit 0 (7.11s); unit confidence suite 12 passed (4.3s); healing suite 11 passed (9.3s); Chromium smoke suite 6 passed (20.0s).
+- Remaining limitations: heuristic score is not calibrated; no audit sink, AI integration or page-action integration; no complete regression suite rerun.
+
+## Phase 5D Deterministic Healing Completion
+- Added isolated JSON healing audit artifacts under `evidence/healing-audits/`; artifacts are git-ignored and distinguish resolution from action execution.
+- Integrated healing into Load Sample and Reset page-object actions. OFF is standard primary execution, OBSERVE evaluates only, CONTROLLED uses one safe approved fallback.
+- Added `HEALING_MODE` parsing and meaningful rejection of invalid values.
+- Added deterministic healing demo and audit evidence tests.
+- Remaining limitations: no AI integration, no canvas healing, no automatic repository changes and no complete regression suite rerun.
+
+## Optional AI-Assisted Failure Analysis
+- Added browser-free `framework/ai/FailureAnalyzer.ts` diagnostic classification and prompt generation.
+- The workflow is deterministic: it sanitizes audit evidence and classifies locator, assertion, timeout or unknown failures; it performs no AI inference or external API call.
+- AI recommendations are explicitly for human review and may not execute locators or modify repository data.
+- Terminal command: `npm run ai:diagnose -- evidence/healing-audits/<audit-file>.json`.
+- Remaining limitations: no external AI integration, no automated root-cause claim and no automatic remediation.
+
+## Security and Performance Testing
+- Added Chromium security tests and serial isolated performance tests.
+- Security: 5/5 passed; harmless HTML/script-like input remained literal, formulas stayed intact, no external controlled-operation requests were observed, and `window.GC` was absent in Vite preview.
+- Performance: 5/5 passed with observed wall-clock samples; no official acceptance thresholds or SLAs were asserted.
+- Report: `docs/20-Security-and-Performance-Report.md`.
+- Environment: Windows/Chromium, local dev and separate Vite preview. These checks are not penetration testing or OWASP compliance evidence.
+
+## Visual Regression Implementation
+- Added a Chromium-only visual project and `tests/visual/spreadsheet-visual.spec.ts` covering initial, header/sample formatting, numeric edit, reset and reload states.
+- Stable viewport, light scheme, reduced motion, disabled animation capture and font readiness are configured.
+- Baseline creation/comparison is blocked because `http://localhost:5173/` is unavailable. The latest run was 5 failed, 1 skipped for connection refusal; no baselines or visual-difference evidence were generated and no snapshot updates were accepted.
+- Scripts: `npm run test:visual` and `npm run test:visual:update`.
+- OS/browser baselines require matching Chromium and operating-system conditions; the WebKit result is outside the visual scope.
+
+## Standalone Execution and CI/CD
+- Required Node.js: 22.12 or newer.
+- Fresh clone: `npm ci`, `npx playwright install chromium firefox`.
+- Browser projects start Vite through Playwright `webServer` and reuse an existing local server at `http://localhost:5173/`; Playwright-owned servers are stopped after the run.
+- Unit tests are browser-free and use `PLAYWRIGHT_NO_SERVER=1` through the npm wrapper.
+- Security tests use Chromium and may start a built Vite preview on port 4173; preview failure evidence remains limited to local execution.
+- Verified preview lifecycle: `npm run test:security` passed 5/5 and port 4173 was closed after Playwright exited.
+- CI workflow: `.github/workflows/playwright-ci.yml` runs on Ubuntu for push, pull request and manual trigger, with minimal `contents: read` permissions.
+- CI executes `npm ci`, Chromium/Firefox installation, typecheck, build, unit tests, supported Chromium/Firefox regression and security tests. It uploads HTML reports, failure evidence and healing audits.
+- Performance tests remain serial and local; visual snapshots remain local/Windows-specific and CI does not update them.
+- Verification performed: `npm run typecheck` exit 0, `npm run build` exit 0, `npm run test:unit` 28 passed exit 0, `npm run test:smoke` 6 passed exit 0 after server reuse, `npx playwright test --list` 144 tests in 13 files exit 0.
+- GitHub-hosted CI execution is not claimed until an actual workflow run completes.
+
+## Completed Tasks (Phase 4C)
+1. JSON-driven formula scenarios (`test-data/formula-scenarios.json`, 11 scenarios) executed by `tests/functional/data-driven-formula.spec.ts` with real mouse/keyboard input and read-only adapter validation.
+2. Typed, runtime-validated data loader (`framework/utils/TestDataLoader.ts`) with 9 validation tests (`tests/unit/test-data-loader.spec.ts`).
+3. Newly passing requirement rows: REQ-CELL-06, REQ-CELL-07, REQ-CELL-12, REQ-FORM-07. RTM (70 rows): 28 PASS, 3 PARTIAL, 35 NOT RUN, 4 PROPOSED; the designed suite is not fully automated.
+4. Regression (Chromium): `npx tsc --noEmit` exit 0; `npm run build` exit 0; full suite 61 passed, 0 failed, 0 skipped (1.5m) = 59 project tests + 2 scaffold tests.
+5. Limitations: only row 2 is parameterized; numeric inputs only; undefined inputs (negative or non-numeric prices) are deliberately excluded pending documented expectations; the production `window.GC` runtime check from Phase 4B.6 is still pending.
+
 ## Phase 4B Closure Quality Gate (Phase 4B.6)
 - Framework review completed with documented exceptions (see `docs/17-Framework-Implementation.md` section 3.6): BUG-002 regression timer and SpreadJS-internal canvas selector; scaffold `tests/example.spec.ts`.
 - Added a representative formatting-preservation test (6 cells, 3 properties; not complete formatting coverage).
@@ -68,3 +154,13 @@
 | 1.4.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4A closure: strict TypeScript, validated JSON locators, smoke results (6 passed), bundle-size performance observation |
 | 1.5.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4B closure: functional suites, BUG-001/002/004 fixed and retested, BUG-003 observation, full regression 40 passed |
 | 1.6.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4B.6 quality gate: framework review, formatting test, failure-evidence config, final regression 41 passed (39 project + 2 scaffold), production bridge runtime check pending |
+| 1.7.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4C: data-driven formula automation, validated data loader, regression 61 passed (59 project + 2 scaffold) |
+| 1.8.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4D: per-browser projects, scaffold retired, cross-browser results (Chromium 50/50, Firefox 50/50 after one flaky run, WebKit 23/50), WebKit mouse-input compatibility finding |
+| 1.9.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 5A: closed Phase 4D with WebKit out of scope; added default-off controlled healing contracts and architecture |
+| 1.10.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 5B: implemented and verified controlled fallback locator resolution |
+| 1.11.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 5C: implemented deterministic fallback confidence scoring and safety gates |
+| 1.12.0 | 2026-12-17 | Hariprasath Chinnadurai | Phase 5D: added audit reporting and Load/Reset page-object healing integration |
+| 1.13.0 | 2026-12-17 | Hariprasath Chinnadurai | Visual regression implementation added; baselines blocked by unavailable localhost server |
+| 1.14.0 | 2026-12-17 | Hariprasath Chinnadurai | Security/performance tests added; 5 security and 5 performance checks passed on Chromium |
+| 1.15.0 | 2026-12-17 | Hariprasath Chinnadurai | Standalone execution and CI/CD lifecycle added; unit, smoke and server reuse verified |
+| 1.16.0 | 2026-12-18 | Hariprasath Chinnadurai | Final quality gate: Firefox one-worker 50/50, visual 5 pass/1 skip and probe mismatch evidence, security 5/5, performance 5/5, conditional pass |

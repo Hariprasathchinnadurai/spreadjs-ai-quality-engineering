@@ -2,14 +2,14 @@
 
 ## Document Control
 - **Document ID:** DOC-18-DEFECT-REGISTER
-- **Version:** 1.3.0
+- **Version:** 1.4.0
 - **Author:** Hariprasath Chinnadurai
-- **Document Status:** BUG-001, BUG-002 and BUG-004 fixed and retested; BUG-003 remains an observation (undefined reset scope)
+- **Document Status:** BUG-001, BUG-002 and BUG-004 fixed and retested; BUG-003 remains an observation; WEBKIT-001 unresolved and outside supported scope
 
 ---
 
 ## 1. Overview
-This register records unverified static code review findings identified by the QA Architect in [src/main.ts](/src/main.ts). These findings are classified as **unverified** and scheduled for runtime verification and test execution during Phase 4B. Application functionality remains unmodified.
+This register records static and runtime findings, fixes and observations for the QA Lab. Historical findings and execution evidence are retained.
 
 ---
 
@@ -111,3 +111,15 @@ The traces from the original Phase 4B.4 failures were overwritten by a later pla
 - `toolbar-pre-fix-run.log` (run summary: 6 passed, 2 failed, 29.4s) and one `trace.zip` per toolbar test under `test-results/`, including the failing BUG-001 and BUG-004 tests.
 - `prior-run-BUG-001-error-context.md` and `prior-run-BUG-004-error-context.md` (the surviving error contexts from the earlier run).
 The re-captured traces are labelled as such and are not the original 4B.4 traces. No screenshots exist.
+
+---
+
+## 3. Browser Compatibility Finding
+
+### WEBKIT-001: SpreadJS mouse interaction is not functional in the Playwright WebKit build on Windows
+- **Status:** UNRESOLVED; outside the revised supported-browser scope as of Phase 5A. Not fixed and not marked passed.
+- **Historical evidence:** Phase 4D WebKit run: 23/50 passed, 27/50 failed, 0 skipped. The 27 failures were all mouse/keyboard-driven cell interactions; clicks reached the worksheet canvas but SpreadJS did not respond. Touch input selected cells. Chromium passed 50/50 and Firefox ultimately passed 50/50 after one non-reproducible context teardown timeout.
+- **Classification:** Browser compatibility issue involving SpreadJS 19.2.6 and Playwright's Windows WebKit build. Real macOS Safari behaviour was not tested; root cause remains undetermined.
+- **Evidence location:** historical logs, screenshots and traces are preserved locally under `evidence/phase-4d/` and are git-ignored. These are historical results; the project does not claim WebKit support or a fix.
+- **Scope decision:** the project owner excluded WebKit from supported/default browser testing. The Playwright default projects now include `unit`, `chromium`, and `firefox` only. WebKit may be re-evaluated if the supported-browser scope changes.
+- **Verification status:** unresolved / out of scope (historical failure retained).

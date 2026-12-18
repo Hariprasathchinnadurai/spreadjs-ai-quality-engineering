@@ -3,10 +3,27 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node framework/cli/run-playwright.mjs all",
+    "test:regression": "node framework/cli/run-playwright.mjs regression",
+    "test:chromium": "node framework/cli/run-playwright.mjs chromium",
+    "test:firefox": "node framework/cli/run-playwright.mjs firefox",
+    "test:healing": "node framework/cli/run-playwright.mjs healing",
+    "test:unit": "node framework/cli/run-playwright.mjs unit",
+    "test:smoke": "node framework/cli/run-playwright.mjs smoke",
+    "ai:diagnose": "node --experimental-strip-types framework/ai/analyze-failure.ts",
+    "test:visual": "node framework/cli/run-playwright.mjs visual",
+    "test:visual:update": "node framework/cli/run-playwright.mjs visual:update",
+    "test:security": "node framework/cli/run-playwright.mjs security",
+    "test:performance": "node framework/cli/run-playwright.mjs performance",
+    "report": "playwright show-report"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

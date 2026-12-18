@@ -23,3 +23,6 @@ Describe the architectural design of the SpreadJS AI-Assisted Quality Engineerin
 | :--- | :--- | :--- | :--- |
 | 1.0.0 | 2026-12-13 | Hariprasath Chinnadurai | Initial draft for Phase 1 |
 | 1.1.0 | 2026-12-14 | Hariprasath Chinnadurai | Updated with Phase 3 multi-layer architecture and component API bindings |
+| 1.2.0 | 2026-12-14 | Hariprasath Chinnadurai | Added reference to the Phase 5A controlled self-healing design (`docs/19-Self-Healing-Architecture.md`) |
+
+Controlled self-healing contracts and safety boundaries are documented in [docs/19-Self-Healing-Architecture.md](./19-Self-Healing-Architecture.md). The engine is not implemented; default mode is OFF.

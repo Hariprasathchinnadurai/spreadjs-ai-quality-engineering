@@ -23,8 +23,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  /* Reporter to use. 'open: never' avoids blocking on a report server after failures. */
+  reporter: [['list'], ['html', { open: 'never' }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
@@ -35,21 +35,75 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
 
-  /* Configure projects for major browsers */
+  webServer: [
+    ...(process.env.PLAYWRIGHT_NO_SERVER === '1' || process.env.PLAYWRIGHT_NO_DEV_SERVER === '1'
+      ? []
+      : [{
+          command: 'npm run dev -- --host localhost --port 5173',
+          url: 'http://localhost:5173/',
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        }]),
+    ...(process.env.PLAYWRIGHT_PREVIEW === '1'
+      ? [{
+          command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173',
+          url: 'http://127.0.0.1:4173/',
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+        }]
+      : []),
+  ],
+
+  /* Browser-independent unit tests run once in 'unit'; browser projects exclude them. */
   projects: [
     {
+      // Pure TypeScript tests (no page fixture), so no browser is launched and no dev server is needed.
+      name: 'unit',
+      testMatch: 'unit/**/*.spec.ts',
+    },
+
+    {
       name: 'chromium',
+      testIgnore: ['unit/**', 'visual/**', 'security/**', 'performance/**', 'healing/**'],
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testIgnore: ['unit/**', 'visual/**', 'security/**', 'performance/**', 'healing/**'],
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      name: 'visual',
+      testMatch: 'visual/**/*.spec.ts',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 720 },
+        deviceScaleFactor: 1,
+        colorScheme: 'light',
+        reducedMotion: 'reduce',
+      },
+    },
+
+    {
+      name: 'security',
+      testMatch: 'security/**/*.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+
+    {
+      name: 'healing',
+      testMatch: 'healing/**/*.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
+
+    {
+      name: 'performance',
+      testMatch: 'performance/**/*.spec.ts',
+      workers: 1,
+      fullyParallel: false,
+      use: { ...devices['Desktop Chrome'] },
     },
 
     /* Test against mobile viewports. */

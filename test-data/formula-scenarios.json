@@ -1,0 +1,115 @@
+{
+  "scenarios": [
+    {
+      "id": "DDF-001",
+      "description": "Normal positive integers: 4 x 25000",
+      "requirements": ["REQ-CELL-04", "REQ-FORM-01", "REQ-FORM-04", "REQ-FORM-05"],
+      "testCases": ["TC-009", "TC-021", "TC-024", "TC-025"],
+      "quantity": 4,
+      "price": 25000,
+      "expectedRowTotal": 100000,
+      "expectedGrandTotal": 105500
+    },
+    {
+      "id": "DDF-002",
+      "description": "Normal positive integers: 7 x 1200",
+      "requirements": ["REQ-CELL-04", "REQ-FORM-05"],
+      "testCases": ["TC-009", "TC-025"],
+      "quantity": 7,
+      "price": 1200,
+      "expectedRowTotal": 8400,
+      "expectedGrandTotal": 13900
+    },
+    {
+      "id": "DDF-003",
+      "description": "Zero quantity with a different price: 0 x 12345",
+      "requirements": ["REQ-CELL-05", "REQ-FORM-05"],
+      "testCases": ["TC-010"],
+      "quantity": 0,
+      "price": 12345,
+      "expectedRowTotal": 0,
+      "expectedGrandTotal": 5500
+    },
+    {
+      "id": "DDF-004",
+      "description": "Zero price: 2 x 0",
+      "requirements": ["REQ-FORM-05"],
+      "testCases": [],
+      "quantity": 2,
+      "price": 0,
+      "expectedRowTotal": 0,
+      "expectedGrandTotal": 5500
+    },
+    {
+      "id": "DDF-005",
+      "description": "Decimal quantity: 2.5 x 1000",
+      "requirements": ["REQ-CELL-07", "REQ-FORM-05"],
+      "testCases": ["TC-012"],
+      "quantity": 2.5,
+      "price": 1000,
+      "expectedRowTotal": 2500,
+      "expectedGrandTotal": 8000
+    },
+    {
+      "id": "DDF-006",
+      "description": "Decimal price: 3 x 19.99",
+      "requirements": ["REQ-FORM-05"],
+      "testCases": [],
+      "quantity": 3,
+      "price": 19.99,
+      "expectedRowTotal": 59.97,
+      "expectedGrandTotal": 5559.97
+    },
+    {
+      "id": "DDF-007",
+      "description": "Decimal quantity and price: 1.5 x 2.5",
+      "requirements": ["REQ-CELL-07", "REQ-FORM-05"],
+      "testCases": ["TC-012"],
+      "quantity": 1.5,
+      "price": 2.5,
+      "expectedRowTotal": 3.75,
+      "expectedGrandTotal": 5503.75
+    },
+    {
+      "id": "DDF-008",
+      "description": "Multiple input changes: 5 x 100 then 3 x 200 (the final edit wins)",
+      "requirements": ["REQ-FORM-05"],
+      "testCases": ["TC-025"],
+      "precedingChanges": [{ "quantity": 5, "price": 100 }],
+      "quantity": 3,
+      "price": 200,
+      "expectedRowTotal": 600,
+      "expectedGrandTotal": 6100
+    },
+    {
+      "id": "DDF-009",
+      "description": "Large price: 2 x 999999999",
+      "requirements": ["REQ-CELL-12", "REQ-FORM-05"],
+      "testCases": ["TC-017"],
+      "quantity": 2,
+      "price": 999999999,
+      "expectedRowTotal": 1999999998,
+      "expectedGrandTotal": 2000005498
+    },
+    {
+      "id": "DDF-010",
+      "description": "Large quantity and price, product below 2^53: 123456 x 654321",
+      "requirements": ["REQ-FORM-05"],
+      "testCases": [],
+      "quantity": 123456,
+      "price": 654321,
+      "expectedRowTotal": 80779853376,
+      "expectedGrandTotal": 80779858876
+    },
+    {
+      "id": "DDF-011",
+      "description": "Negative quantity (documented in TC-011 and TC-027): -2 x 50000",
+      "requirements": ["REQ-CELL-06", "REQ-FORM-07"],
+      "testCases": ["TC-011", "TC-027"],
+      "quantity": -2,
+      "price": 50000,
+      "expectedRowTotal": -100000,
+      "expectedGrandTotal": -94500
+    }
+  ]
+}

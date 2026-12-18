@@ -11,11 +11,35 @@
   },
   "loadSampleBtn": {
     "type": "testid",
-    "value": "load-sample-btn"
+    "value": "load-sample-btn",
+    "fallbacks": [
+      {
+        "type": "role",
+        "role": "button",
+        "name": "Load Sample Data"
+      }
+    ],
+    "expectedIdentity": {
+      "tagName": "BUTTON",
+      "role": "button",
+      "accessibleName": "Load Sample Data"
+    }
   },
   "resetBtn": {
     "type": "testid",
-    "value": "reset-btn"
+    "value": "reset-btn",
+    "fallbacks": [
+      {
+        "type": "role",
+        "role": "button",
+        "name": "Reset Workbook"
+      }
+    ],
+    "expectedIdentity": {
+      "tagName": "BUTTON",
+      "role": "button",
+      "accessibleName": "Reset Workbook"
+    }
   },
   "rowCountInfo": {
     "type": "testid",

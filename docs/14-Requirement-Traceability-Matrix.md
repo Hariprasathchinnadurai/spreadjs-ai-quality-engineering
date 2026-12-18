@@ -2,7 +2,7 @@
 
 ## Document Control
 - **Document ID:** DOC-14-REQUIREMENT-TRACEABILITY-MATRIX
-- **Version:** 1.5.0
+- **Version:** 1.8.0
 - **Author:** Hariprasath Chinnadurai
 - **Document Status:** Complete (Phase 3); execution status updated for Phase 4A
 
@@ -27,13 +27,13 @@ This matrix maps requirements to associated risks, test case IDs, automation pri
 | **REQ-CELL-03** | Set Numeric Price in Cell | RSK-01 | TC-008, TC-012, TC-017, TC-018 | High | Component API | PARTIAL (TC-008 only, C2 changed to 40000; others not run) |
 | **REQ-CELL-04** | Update Quantity & Check Row Total | RSK-04 | TC-009 | High | Component API | PASS (Phase 4B.3: B2=3 gives D2=150000) |
 | **REQ-CELL-05** | Enter Zero Quantity | RSK-04 | TC-010 | High | Component API | PASS (Phase 4B.3: B2=0 gives D2=0, D5=5500) |
-| **REQ-CELL-06** | Enter Negative Quantity | RSK-04 | TC-011 | High | Component API | NOT RUN |
-| **REQ-CELL-07** | Enter Decimal Quantity | RSK-04 | TC-012 | Medium | Component API | NOT RUN |
+| **REQ-CELL-06** | Enter Negative Quantity | RSK-04 | TC-011 | High | Component API | PASS (Phase 4C: DDF-011, -2 x 50000 gives D2=-100000) |
+| **REQ-CELL-07** | Enter Decimal Quantity | RSK-04 | TC-012 | Medium | Component API | PASS (Phase 4C: DDF-005, 2.5 x 1000 gives D2=2500; DDF-007 variant) |
 | **REQ-CELL-08** | Enter Non-Numeric Quantity | RSK-04 | TC-013 | High | Component API | NOT RUN |
 | **REQ-CELL-09** | Clear Quantity Cell | RSK-04 | TC-014 | High | Component API | NOT RUN |
 | **REQ-CELL-10** | Special Characters in Product Name | RSK-01 | TC-015 | Low | Component API | NOT RUN |
 | **REQ-CELL-11** | Extremely Long Product Name | RSK-01 | TC-016 | Low | Component API | NOT RUN |
-| **REQ-CELL-12** | Large Numeric Price | RSK-04 | TC-017 | Medium | Component API | NOT RUN |
+| **REQ-CELL-12** | Large Numeric Price | RSK-04 | TC-017 | Medium | Component API | PASS (Phase 4C: DDF-009, 2 x 999999999 gives D2=1999999998) |
 | **REQ-CELL-13** | Scientific Notation Number | RSK-04 | TC-018 | Low | Component API | NOT RUN |
 | **REQ-CELL-14** | Cell Formatting Check | RSK-01 | TC-019 | Low | Component API / DOM | NOT RUN |
 | **REQ-CELL-15** | Cell Selection and Focus | RSK-01 | TC-020 | Low | Canvas / API | PASS (Phase 4B.2, real mouse click) |
@@ -43,7 +43,7 @@ This matrix maps requirements to associated risks, test case IDs, automation pri
 | **REQ-FORM-04** | Grand Total SUM Formula (D5) | RSK-04 | TC-024 | High | Component API | PASS (value 105500 and formula SUM(D2:D4)) |
 | **REQ-FORM-05** | Automatic Recalculation | RSK-04 | TC-025 | High | Component API | PASS (Phase 4B.3: B2=3 gives D2=150000, D5=155500) |
 | **REQ-FORM-06** | SUM Formula with Zero Values | RSK-04 | TC-026 | Medium | Component API | NOT RUN |
-| **REQ-FORM-07** | SUM Formula with Negative Values | RSK-04 | TC-027 | Medium | Component API | NOT RUN |
+| **REQ-FORM-07** | SUM Formula with Negative Values | RSK-04 | TC-027 | Medium | Component API | PASS (Phase 4C: DDF-011, D5=-94500 with B2=-2) |
 | **REQ-FORM-08** | Division by Zero Error Handling | RSK-04 | TC-028 | Medium | Component API | NOT RUN |
 | **REQ-FORM-09** | Circular Reference Detection | RSK-04 | TC-029 | Low | Component API | NOT RUN |
 | **REQ-FORM-10** | Unknown Function Formula Error | RSK-04 | TC-030 | Low | Component API | NOT RUN |
@@ -67,26 +67,26 @@ This matrix maps requirements to associated risks, test case IDs, automation pri
 | **REQ-UI-08** | Responsive Layout on Resize | RSK-06 | TC-048 | Medium | DOM / Viewport | NOT RUN |
 | **REQ-UI-09** | Button Hover and Active States | RSK-06 | TC-049 | Low | DOM | NOT RUN |
 | **REQ-UI-10** | Keyboard Navigation on Toolbar | RSK-06 | TC-050 | Low | DOM / Keyboard | NOT RUN |
-| **REQ-COMP-01** | Chromium Compatibility | RSK-07 | TC-051 | High | DOM / API | NOT RUN |
-| **REQ-COMP-02** | Firefox Compatibility | RSK-07 | TC-052 | High | DOM / API | NOT RUN |
-| **REQ-COMP-03** | WebKit Compatibility | RSK-07 | TC-053 | High | DOM / API | NOT RUN |
+| **REQ-COMP-01** | Chromium Compatibility | RSK-07 | TC-051 | High | DOM / API | PASS (Phase 4D: all 50 browser scenarios pass on Chromium) |
+| **REQ-COMP-02** | Firefox Compatibility | RSK-07 | TC-052 | High | DOM / API | PASS (Phase 028A: independent Firefox project at one worker 50/50; combined 4-worker run had setup/teardown timeouts and remains a stability blocker) |
+| **REQ-COMP-03** | WebKit Compatibility | RSK-07 | TC-053 | High | DOM / API | FAIL (historical Phase 4D: 23/50; 27 mouse-driven scenarios fail in Playwright WebKit on Windows; unresolved and outside revised supported-browser scope) |
 | **REQ-COMP-04** | Mobile Viewport Emulation | RSK-07 | TC-054 | Medium | DOM / Viewport | NOT RUN |
 | **REQ-COMP-05** | Tablet Viewport Emulation | RSK-07 | TC-055 | Medium | DOM / Viewport | NOT RUN |
-| **REQ-PERF-01** | Initial Page Load Performance | RSK-08 | TC-056 | Medium | DOM / Performance API | NOT RUN |
-| **REQ-PERF-02** | SpreadJS Initialization Time | RSK-08 | TC-057 | Medium | Component API | NOT RUN |
+| **REQ-PERF-01** | Initial Page Load Performance | RSK-08 | TC-056 | Medium | DOM / Performance API | OBSERVED (Chromium local measurements; no SLA) |
+| **REQ-PERF-02** | SpreadJS Initialization Time | RSK-08 | TC-057 | Medium | Component API | OBSERVED (local Chromium initialization/readiness samples in report; no SLA) |
 | **REQ-PERF-03** | Bulk Cell Update Performance | RSK-08 | TC-058 | Low | Component API | NOT RUN |
 | **REQ-PERF-04** | Large Dataset Rendering (1k rows) | RSK-08 | TC-059 | Low | Component API | PROPOSED |
 | **REQ-PERF-05** | Rapid Click Stress Test | RSK-08 | TC-060 | Low | DOM Automation | NOT RUN |
-| **REQ-SEC-01** | XSS Injection Prevention | RSK-09 | TC-061 | High | Component API | NOT RUN |
-| **REQ-SEC-02** | Formula / DDE Injection Prevention | RSK-09 | TC-062 | High | Component API | NOT RUN |
+| **REQ-SEC-01** | XSS Injection Prevention | RSK-09 | TC-061 | High | Component API | PASS (harmless HTML/script-like cell inputs stayed literal; focused Chromium test) |
+| **REQ-SEC-02** | Formula / DDE Injection Prevention | RSK-09 | TC-062 | High | Component API | PASS (malicious-looking input did not corrupt formulas in the focused test) |
 | **REQ-SEC-03** | Content Security Policy Headers | RSK-09 | TC-063 | Medium | Network / API | NOT RUN |
-| **REQ-SEC-04** | No Exposed Secrets in Bundle | RSK-09 | TC-064 | High | Static Analysis | NOT RUN |
+| **REQ-SEC-04** | No Exposed Secrets in Bundle | RSK-09 | TC-064 | High | Static Analysis | PARTIAL (production preview confirmed window.GC absent; secret scan not performed) |
 | **REQ-SEC-05** | Safe Dependency Audit | RSK-09 | TC-065 | High | CLI / CI | NOT RUN |
 | **REQ-ACC-01** | Automated Accessibility Scan | RSK-10 | TC-066 | Medium | DOM / axe | NOT RUN |
 | **REQ-ACC-02** | ARIA Labels on Interactive Controls | RSK-10 | TC-067 | Medium | DOM | NOT RUN |
-| **REQ-VIS-01** | Initial Visual Regression Baseline | RSK-11 | TC-068 | Medium | Playwright Snapshot | NOT RUN |
-| **REQ-VIS-02** | Sample Loaded Visual Regression | RSK-11 | TC-069 | Medium | Playwright Snapshot | NOT RUN |
-| **REQ-VIS-03** | Reset Workbook Visual Regression | RSK-11 | TC-070 | Medium | Playwright Snapshot | NOT RUN |
+| **REQ-VIS-01** | Initial Visual Regression Baseline | RSK-11 | TC-068 | Medium | Playwright Snapshot | BLOCKED (Chromium visual spec implemented; no baseline because localhost:5173 was unavailable) |
+| **REQ-VIS-02** | Sample Loaded Visual Regression | RSK-11 | TC-069 | Medium | Playwright Snapshot | BLOCKED (Chromium visual spec implemented; no baseline because localhost:5173 was unavailable) |
+| **REQ-VIS-03** | Reset Workbook Visual Regression | RSK-11 | TC-070 | Medium | Playwright Snapshot | BLOCKED (Chromium visual spec implemented; no baseline because localhost:5173 was unavailable) |
 
 ---
 
@@ -112,7 +112,18 @@ Final Chromium regression: 41 tests passed, 0 failed, 0 skipped (1.4m): 39 proje
 
 **Reconciled requirement coverage (counted from the matrix rows):** 70 requirement rows across 10 categories (the "47 requirements across 9 categories" figure in section 3 was incorrect; section 3 text is kept as original history). Status: 24 PASS, 3 PARTIAL (REQ-WB-03, REQ-CELL-01, REQ-CELL-03), 39 NOT RUN, 4 PROPOSED. So **24 of 70 designed requirements and test cases have PASS evidence and 3 more are partial; 43 (39 NOT RUN plus 4 PROPOSED) are not automated or executed.** The designed test suite is not fully automated.
 
-## 9. Revision History
+## 9. Execution Status Update (Phase 4C: Data-Driven Automation)
+Added 11 JSON-driven scenarios (`tests/functional/data-driven-formula.spec.ts`, 11 passed) and 9 data-loader validation tests (`tests/unit/test-data-loader.spec.ts`, 9 passed). Full Chromium suite: 61 passed, 0 failed, 0 skipped (1.5m) = 59 project tests + 2 scaffold tests. Newly PASS: REQ-CELL-06 (TC-011), REQ-CELL-07 (TC-012), REQ-CELL-12 (TC-017), REQ-FORM-07 (TC-027). Scenarios for TC-009, TC-010, TC-021, TC-024 and TC-025 use different values and are additional evidence for requirements already PASS. **Updated counts (70 rows): 28 PASS, 3 PARTIAL (REQ-WB-03, REQ-CELL-01, REQ-CELL-03), 35 NOT RUN, 4 PROPOSED.** The designed suite is still not fully automated. Scenarios without a dedicated TC (zero price, decimal price, very large operands) map to no requirement row beyond REQ-FORM-05.
+
+## 11. Cross-Browser Execution Status (Phase 4D)
+Test counts: 59 unique scenarios (9 unit + 50 browser). Browser executions: 150 (50 each in Chromium, Firefox and WebKit) plus 9 unit executions = 159. The two Playwright scaffold tests (`tests/example.spec.ts`) were retired (external site, no project coverage), so earlier totals of 61 (59 project + 2 scaffold) become 59 project tests.
+
+All PASS statuses above were established on Chromium. Firefox passes all 50 browser scenarios (one non-reproducible teardown timeout in a first run; the full re-run and the combined run passed 50/50). **WebKit passes 23 of 50:** 27 mouse/keyboard-driven scenarios fail because SpreadJS does not respond to mouse input in Playwright's WebKit build on Windows (browser compatibility issue, see `docs/17-Framework-Implementation.md` section 3.8). Requirement rows whose only evidence is mouse-driven (REQ-CELL-02 to REQ-CELL-07, REQ-CELL-12, REQ-CELL-15 partial scope, REQ-FORM-05, REQ-FORM-07, REQ-DATA-01 to REQ-DATA-06 where tests edit cells by mouse) are therefore **PASS on Chromium and Firefox, FAIL on WebKit**. Read-only and toolbar-only rows (REQ-UI, REQ-WB, REQ-FORM-01 to REQ-FORM-04 initial values, REQ-DATA-03, REQ-DATA-06 refresh in part) pass on all three. Row statuses for functional requirements were not rewritten per browser. Counts (70 rows): 30 PASS, 1 FAIL (REQ-COMP-03), 3 PARTIAL, 32 NOT RUN, 4 PROPOSED. REQ-COMP-01 (Chromium) and REQ-COMP-02 (Firefox) are PASS; REQ-COMP-03 (WebKit) remains a historical FAIL, unresolved and outside the revised supported-browser scope.
+
+## 12. Phase 5A Scope Note
+The project owner has removed WebKit from the default supported browser scope. The historical REQ-COMP-03 failure remains recorded as FAIL; it is not considered fixed or passed. Default browser regression remains Chromium and Firefox, with browser-independent unit tests run once.
+
+## 13. Revision History
 
 
 | Version | Date | Author | Description |
@@ -123,3 +134,6 @@ Final Chromium regression: 41 tests passed, 0 failed, 0 skipped (1.4m): 39 proje
 | 1.3.0 | 2026-12-14 | Hariprasath Chinnadurai | Updated REQ-DATA status from Phase 4B.4 toolbar tests (2 confirmed failures) |
 | 1.4.0 | 2026-12-14 | Hariprasath Chinnadurai | Updated REQ-DATA status after BUG-001/BUG-004 fixes and retest (Phase 4B.5) |
 | 1.5.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4B.6: reconciled counts (70 requirement rows) and final regression results |
+| 1.6.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4C: data-driven scenarios; REQ-CELL-06, REQ-CELL-07, REQ-CELL-12, REQ-FORM-07 now PASS |
+| 1.7.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4D: cross-browser results; REQ-COMP-01 and REQ-COMP-02 PASS, REQ-COMP-03 FAIL; scaffold tests retired |
+| 1.8.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 5A: WebKit compatibility failure retained as unresolved and outside revised supported-browser scope |

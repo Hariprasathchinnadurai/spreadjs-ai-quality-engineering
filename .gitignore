@@ -32,3 +32,4 @@ dist-ssr
 
 # Local defect evidence (traces)
 /evidence/
+/test-results-visual/

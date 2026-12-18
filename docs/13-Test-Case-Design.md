@@ -2,7 +2,7 @@
 
 ## Document Control
 - **Document ID:** DOC-13-TEST-CASE-DESIGN
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Author:** Hariprasath Chinnadurai
 - **Document Status:** Complete (Phase 3)
 
@@ -117,9 +117,9 @@ This document specifies the formal test cases (70 total scenarios) covering the 
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | TC-066 | REQ-ACC-01 | RSK-10 | Automated Accessibility Scan (axe-core) | Medium | App launched | axe ruleset | Run axe-core accessibility audit on page | Zero critical accessibility violations on shell controls | Accessibility | High | DOM / axe | NOT RUN |
 | TC-067 | REQ-ACC-02 | RSK-10 | ARIA Labels on Interactive Buttons | Medium | App launched | Button ARIA attributes | Inspect button accessibility attributes | Buttons have discernible text and roles | Accessibility | High | DOM | NOT RUN |
-| TC-068 | REQ-VIS-01 | RSK-11 | Initial Page Visual Regression Baseline | Medium | App launched | Baseline snapshot | Take screenshot of initialized app and compare | Matches visual baseline | Visual | High | Playwright Snapshot | NOT RUN |
-| TC-069 | REQ-VIS-02 | RSK-11 | Sample Data Loaded Visual Regression | Medium | Sample loaded | Sample snapshot | Take screenshot after loading sample data | Matches sample visual baseline | Visual | High | Playwright Snapshot | NOT RUN |
-| TC-070 | REQ-VIS-03 | RSK-11 | Reset Workbook Visual Regression | Medium | Workbook reset | Reset snapshot | Take screenshot after resetting workbook | Matches reset visual baseline | Visual | High | Playwright Snapshot | NOT RUN |
+| TC-068 | REQ-VIS-01 | RSK-11 | Initial Page Visual Regression Baseline | Medium | App launched | Baseline snapshot | Take screenshot of initialized app and compare | Matches visual baseline | Visual | High | Playwright Snapshot | BLOCKED (baseline generation requires existing Vite server) |
+| TC-069 | REQ-VIS-02 | RSK-11 | Sample Data Loaded Visual Regression | Medium | Sample loaded | Sample snapshot | Take screenshot after loading sample data | Matches sample visual baseline | Visual | High | Playwright Snapshot | BLOCKED (baseline generation requires existing Vite server) |
+| TC-070 | REQ-VIS-03 | RSK-11 | Reset Workbook Visual Regression | Medium | Workbook reset | Reset snapshot | Take screenshot after resetting workbook | Matches reset visual baseline | Visual | High | Playwright Snapshot | BLOCKED (baseline generation requires existing Vite server) |
 
 ---
 
@@ -150,3 +150,24 @@ The following 25 test cases are prioritized for initial implementation in Phase 
 23. **TC-062**: Formula Injection (CSV/DDE Injection)
 24. **TC-068**: Initial Page Visual Regression Baseline
 25. **TC-069**: Sample Data Loaded Visual Regression
+
+---
+
+## 4. Data-Driven Scenario Mapping (Phase 4C)
+Scenarios live in `test-data/formula-scenarios.json` and are executed by `tests/functional/data-driven-formula.spec.ts` (inputs typed into B2 and C2 with real mouse and keyboard actions; state read through the read-only adapter). They parameterize existing test cases; they do not add new TC IDs. Expected totals are calculated independently of the application. The unmodified sample rows 3 and 4 contribute 2500 + 3000 = 5500 to every grand total.
+
+| Scenario | Inputs (B2 x C2) | Row total D2 | Grand total D5 | Mapped test cases |
+| :--- | :--- | :--- | :--- | :--- |
+| DDF-001 | 4 x 25000 | 100000 | 105500 | TC-009, TC-021, TC-024, TC-025 |
+| DDF-002 | 7 x 1200 | 8400 | 13900 | TC-009, TC-025 |
+| DDF-003 | 0 x 12345 | 0 | 5500 | TC-010 (different price from the TC data) |
+| DDF-004 | 2 x 0 | 0 | 5500 | none (zero price is not a designed case) |
+| DDF-005 | 2.5 x 1000 | 2500 | 8000 | TC-012 |
+| DDF-006 | 3 x 19.99 | 59.97 | 5559.97 | none (decimal price) |
+| DDF-007 | 1.5 x 2.5 | 3.75 | 5503.75 | TC-012 (variant) |
+| DDF-008 | 5 x 100, then 3 x 200 | 600 | 6100 | TC-025 (variant, sequential edits) |
+| DDF-009 | 2 x 999999999 | 1999999998 | 2000005498 | TC-017 |
+| DDF-010 | 123456 x 654321 | 80779853376 | 80779858876 | none (large values below 2^53) |
+| DDF-011 | -2 x 50000 | -100000 | -94500 | TC-011, TC-027 (negative quantity is documented in those cases) |
+
+Not included: negative or non-numeric prices and any other input whose expected behaviour is not defined by a documented requirement; these must be recorded as observations first. Non-numeric quantity (TC-013) and scientific notation (TC-018) are not covered by this data set.

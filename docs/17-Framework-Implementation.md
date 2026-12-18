@@ -1,10 +1,10 @@
-# Framework Implementation: Phase 4A
+# Framework Implementation
 
 ## Document Control
 - **Document ID:** DOC-17-FRAMEWORK-IMPLEMENTATION
-- **Version:** 1.6.0
+- **Version:** 2.1.0
 - **Author:** Hariprasath Chinnadurai
-- **Document Status:** Complete (Phase 4A)
+- **Document Status:** Complete (Phase 5D; deterministic healing, audit reporting and page-object integration)
 
 ---
 
@@ -81,6 +81,84 @@ This document records the architecture and implementation details for Phase 4A o
 - **Coverage statement:** 24 of 70 designed requirement rows have PASS evidence, 3 are partial and 43 are not run or proposed (see RTM). The designed suite is not fully automated.
 - **Phase 4B gate:** applicable gates passed (type check, build, regression, review with documented exceptions). Production runtime verification of the bridge is pending and is the only open item.
 
+### 3.7 Phase 4C Data-Driven Automation (2026-12-14)
+- **Test data:** `test-data/formula-scenarios.json` (11 scenarios, DDF-001 to DDF-011) with ID, description, requirement and test case mappings, quantity, price, optional preceding changes, expected row total and expected grand total. Expected values were calculated independently (hand calculation cross-checked with a separate script using exact integer arithmetic, not the application's formula engine).
+- **Loader:** `framework/utils/TestDataLoader.ts` imports the JSON module (same mechanism as the locator repository) and validates it at runtime with type guards: required fields, types, finite numbers, non-empty descriptions and IDs, unique IDs, non-empty requirement list, well-formed preceding changes. Errors name the failing path, for example `scenarios[0] (T-001): "price" must be a finite number`. No `any`, unsafe casts or new dependencies.
+- **Tests:** `tests/functional/data-driven-formula.spec.ts` generates one independent test per scenario (title `DDF-xxx [TC ids] description`, fresh workbook per test). Inputs are typed with `SpreadsheetComponent`; the adapter verifies B2, C2, D2, D5 (decimal values with `toBeCloseTo(expected, 6)`) and the unchanged formulas in D2:D5. `tests/unit/test-data-loader.spec.ts` (9 tests) covers valid data, the committed file, duplicate IDs, missing fields, wrong types, non-finite numbers, empty strings, malformed preceding changes and invalid roots.
+- **Observation policy:** only inputs whose expected result is documented are scenarios (negative quantity is documented in TC-011/TC-027). Negative or non-numeric prices and other undefined inputs are not included and must first be recorded as observations.
+- **How to add a scenario (no test logic change):** append an object to `scenarios` in `test-data/formula-scenarios.json` with a unique `id`, `description`, `requirements`, `testCases` (may be empty), `quantity`, `price`, `expectedRowTotal` and `expectedGrandTotal` (grand total = row total + 5500), optionally `precedingChanges` (edits applied first). Calculate the expected values independently, run `npx playwright test tests/unit/test-data-loader.spec.ts` to validate the file, then run `npx playwright test tests/functional/data-driven-formula.spec.ts --project=chromium`.
+- **Results:** `npx tsc --noEmit` exit 0; `npm run build` exit 0; `data-driven-formula.spec.ts` 11 passed (28.0s); `test-data-loader.spec.ts` 9 passed (2.0s); full Chromium suite **61 passed, 0 failed, 0 skipped (1.5m)**, exit 0 (`--list`: 61 tests in 9 files).
+- **New vs duplicated coverage:** new values and requirement rows (negative quantity, decimal quantity and price, large price, zero price, very large operands, sequential edits). Scenarios DDF-001, DDF-003 and DDF-008 overlap in intent with `formula.spec.ts` (TC-009, TC-010, TC-025) but use different inputs. No existing test or defect regression test was changed.
+- **Limitations:** only row 2 is edited (rows 3 and 4 stay at their sample values); numeric inputs only; tolerance 1e-6 absolute for decimals; the data file is checked at test-collection time, so a malformed file fails the whole spec file; dev server and Chromium only as before.
+
+### 3.8 Phase 4D Cross-Browser Regression and Stabilization (2026-12-14)
+- **Configuration (`playwright.config.ts`):** projects `unit` (`testMatch: 'unit/**/*.spec.ts'`; pure TypeScript tests, so no page fixture, no browser launch and no dev server needed), `chromium`, `firefox` and `webkit` (each with `testIgnore: 'unit/**'`, so unit tests run once). Reporter changed from `html` to `list` plus `html` with `open: 'never'` so a failed run no longer blocks on a report server. Failure capture unchanged (`trace: 'retain-on-failure'`, `screenshot: 'only-on-failure'`); this was exercised for the first time by the WebKit failures (screenshots, traces and error contexts were produced).
+- **Scaffold retirement:** `tests/example.spec.ts` was deleted (the deletion is unstaged; history stays in Git). Justification: both tests navigated to `https://playwright.dev/` (external network, not the SpreadJS application) and asserted nothing about this project, so they gave no project coverage and added a network dependency to every browser project.
+- **Browser binaries:** `npx playwright install --dry-run chromium firefox webkit` reported the expected builds (chromium-1259 and headless shell, firefox-1586, webkit-2405) and all four are installed (`INSTALLATION_COMPLETE` present). No installation was needed. If missing: `npx playwright install chromium firefox webkit`.
+- **Execution results (separate commands):**
+| Project | Tests | Passed | Failed | Skipped | Flaky | Duration | Exit |
+|---|---|---|---|---|---|---|---|
+| unit | 9 | 9 | 0 | 0 | 0 | 2.0s | 0 |
+| chromium | 50 | 50 | 0 | 0 | 0 | 1.6m | 0 |
+| firefox (run 1) | 50 | 49 | 1 | 0 | 0 | 4.4m | 1 |
+| firefox (run 2, re-run of the full project) | 50 | 50 | 0 | 0 | 0 | 4.2m | 0 |
+| webkit | 50 | 23 | 27 | 0 | 0 | 4.1m | 1 |
+| combined `npx playwright test` | 159 | 132 | 27 | 0 | 0 | 9.4m | 1 |
+`tsc --noEmit` exit 0 and `npm run build` exit 0 were re-run after the configuration change. `npx playwright test --list`: 159 tests in 8 files (unit 9, chromium 50, firefox 50, webkit 50). Unique scenarios: 59 (9 unit + 50 browser scenarios); executions: 9 + 3 x 50 = 159. All 27 failures are WebKit; the combined run had no Firefox or Chromium failures.
+- **Failure investigation:**
+  1. **Firefox `formula.spec.ts` "Partial TC-025: changing B2 to 3 and C2 to 40000" (run 1): Flaky test / environment issue.** Only error: `Tearing down "context" exceeded the test timeout of 30000ms`; no assertion failed. It passed in a full re-run, in the combined run, and 24 of 24 times when `formula.spec.ts` was run in isolation with `--repeat-each=3 --workers=1` (about 6-7 s per test). Firefox with 4 workers takes about 4.3 minutes for 50 tests, which points to resource contention during context teardown (trace and screenshot capture). Not reproducible, so no change was made (no timeout increase, no retry added). The failure screenshot and trace of run 1 were overwritten by later runs; only the log survives. Recommendation: monitor; if it recurs, run Firefox with fewer workers.
+  2. **WebKit, 27 failures: Browser compatibility issue.** All 27 fail at the same point with `Active cell should become (row N, column M)`: a real mouse click never changes SpreadJS's active cell. Failures are exactly the tests that use `SpreadsheetComponent` mouse/keyboard interaction (cell-operations 6, data-driven 11, formula 6, toolbar 4); all 23 tests without cell interaction pass (smoke 6, workbook-state 7, BUG-002 regression 1, formula 2, toolbar 7). Evidence: the click is delivered to the SpreadJS viewport canvas (`elementFromPoint` and a DOM listener show pointerdown, mousedown, mouseup and click with the same properties as in Chromium), but SpreadJS fires no `CellClick` or `SelectionChanged` event, takes no focus, and also ignores mouse-wheel scrolling anywhere in the grid (a scan of 54 clicks across the grid hit nothing). The same click works in Chromium (and in Firefox). A touch tap (`hasTouch` context, `touchscreen.tap`) does select the cell, so touch input is handled but mouse input is not. Device scale factor was ruled out (same result at 1 and 2). This is not a framework defect (the events arrive identically) and not an application defect (the application code does not process input). The environment is Playwright's WebKit build on Windows (user agent "Macintosh ... Version/27.2 Safari", `navigator.platform` Win32) with SpreadJS 19.2.6; the root cause inside SpreadJS/WebKit was not determined, and behaviour in real macOS Safari was not tested. No test was skipped, weakened or given a touch fallback to hide this. Evidence is stored locally in `evidence/phase-4d/` (git-ignored): run logs and, for WebKit run 1, all screenshots, traces and error contexts.
+- **BUG-002 regression test:** reviewed and kept unchanged. No supported (documented) API exposes the number of workbook instances in a host (`findControl` returns one), so the SpreadJS-internal canvas selector and the 100 ms timer fence remain; the click-based interaction tests also detect the defect's effect. It passes in all three browsers.
+- **Production `window.GC` bridge:** runtime verification has still NOT been executed. Only the static bundle inspection from Phase 4B.6 exists (no `window.GC` reference in the production bundle). Manual check: `npm run build`, `npx vite preview --port 4173`, then `typeof window.GC` in the browser console at `http://localhost:4173/` (expected `"undefined"`).
+- **Browser compatibility matrix (tests passed / total):**
+| Area | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| Smoke (6) | 6/6 | 6/6 | 6/6 |
+| Workbook state, component API reads (7) | 7/7 | 7/7 | 7/7 |
+| BUG-002 regression (1) | 1/1 | 1/1 | 1/1 |
+| Cell operations, mouse/keyboard (6) | 6/6 | 6/6 | 0/6 |
+| Formulas (8) | 8/8 | 8/8 | 2/8 |
+| Data-driven formulas (11) | 11/11 | 11/11 | 0/11 |
+| Toolbar and data integrity (11) | 11/11 | 11/11 | 7/11 |
+| Unit, browser-independent (9, run once) | 9/9 | n/a | n/a |
+- **Phase 4D gate:** Chromium and Firefox pass; WebKit has a documented, evidenced compatibility failure for mouse-driven interaction. The core framework is stable on Chromium and Firefox; WebKit mouse-interaction coverage is **not** achieved.
+- **Limitations:** WebKit result is specific to the Windows Playwright WebKit build; Firefox showed one non-reproducible teardown timeout; tests still need the dev server; the production bridge runtime check is pending.
+
+### 3.9 Phase 5A/5B Controlled Fallback Locator Resolution (2026-12-14)
+- **Metadata validation:** `LocatorProvider` now validates optional `fallbacks` arrays and `expectedIdentity` objects at module load. Unsupported locator types, malformed fallback definitions, empty identity objects, missing identity metadata for fallbacks and duplicate fallback definitions are rejected with locator-key/path-specific errors. Existing entries without healing metadata remain backward-compatible.
+- **Healing engine:** `framework/healing/HealingEngine.ts` provides asynchronous resolution through `LocatorProvider.resolveAsync()`. It reads the primary uniquely, classifies missing/ambiguous/hidden/disabled primaries, evaluates only JSON-approved fallbacks, requires exactly one match and validates visible/enabled state plus expected tag, role, accessible name, test ID and exact text where configured.
+- **Modes:** `OFF` performs no fallback evaluation; `OBSERVE` evaluates and reports candidates but never returns or uses a fallback; `CONTROLLED` returns exactly one validated fallback. The default and existing synchronous `get()` behaviour remain OFF/unchanged.
+- **No confidence scoring:** Phase 5B candidate records include a neutral confidence value only. No confidence threshold is used for recovery. Confidence scoring is planned for Phase 5C.
+- **Synthetic tests:** `tests/healing/locator-resolution.spec.ts` has 11 passing tests using `page.setContent()`: primary success, OFF missing, OBSERVE and CONTROLLED fallback success, ambiguity/missing/identity/visibility/enabled rejection, hidden primary and ambiguous primary no-healing.
+- **Safety:** no action exceptions are classified as missing locator failures. Canvas interaction, assertions and business/formula state remain outside healing. The engine does not modify JSON, execute AI-generated locators or change application behavior.
+- **Scope closure:** WebKit was removed from the default Playwright configuration. Historical WebKit evidence remains in `evidence/phase-4d/`; it is unresolved and outside supported scope.
+- **Phase 5B verification:** `npx tsc --noEmit` exit 0; `npm run build` exit 0 (5.96s); healing suite 11 passed (9.0s), exit 0; Chromium smoke suite 6 passed (20.7s), exit 0. No complete regression suite was rerun.
+- **Limitations:** healing metadata is validated but not exposed as a separate public repository API; OBSERVE has diagnostic result data but no external audit sink; action-level recovery is not integrated into `SpreadJSLabPage` in this phase; AI integration remains deferred.
+
+### 3.10 Phase 5C Confidence Scoring Engine (2026-12-14)
+- Added `framework/healing/ConfidenceScorer.ts` with deterministic 100-point scoring: approved fallback 20, accessible-name match 25, role match 20, HTML-tag match 15, unique match 10, visible and enabled 10. Default acceptance threshold: 90.
+- The result includes total/max/threshold, matched/failed/missing criteria, individual contributions, mandatory-safety result, final acceptance and rejection reasons. Missing evidence receives no points.
+- Added 12 browser-independent unit tests (`tests/unit/confidence-scorer.spec.ts`) covering perfect and threshold scores, missing evidence, identity/ambiguity/visibility/enabled failures, unapproved fallbacks and invalid configuration.
+- Integrated the scorer into `HealingEngine`; `OBSERVE` reports the score without recovery, and `CONTROLLED` requires both the threshold and mandatory safety gates.
+- The score is a deterministic heuristic, not a calibrated probability or AI prediction. AI and audit sink integration remain outside this phase.
+- Verification: unit 12 passed (4.3s); healing integration 11 passed (9.3s); Chromium smoke 6 passed (20.0s); `npx tsc --noEmit` and `npm run build` passed.
+
+### 3.11 Phase 5D Deterministic Healing Completion (2026-12-17)
+- Added `framework/healing/HealingReporter.ts`, writing structured JSON audit files under `evidence/healing-audits/` with unique timestamp/test-name file names. The artifact records primary and fallback locators, primary failure, confidence breakdown, mandatory safety result, mode, decision, recovery outcome and action execution.
+- Integrated `HEALING_MODE` parsing and healed Load/Reset button actions in `SpreadJSLabPage`. OFF uses primary execution; OBSERVE evaluates and reports no action; CONTROLLED requires a single safe scored fallback and executes it once.
+- Added `tests/healing/healing-demo.spec.ts` for primary, OFF, OBSERVE, controlled, wrong identity, multiple candidates, audit evidence and actual SpreadJS state assertions. It passed in the 20-test healing directory run.
+- Added npm scripts: `test:unit`, `test:healing`, `test:smoke`, `report`.
+- Verification: `npx tsc --noEmit` exit 0; `npm run build` exit 0 (7.90s); unit 12 passed (2.9s); healing 20 passed (15.0s); smoke 6 passed (19.2s). `git diff --check` clean.
+- Remaining limitations: no AI integration, no spreadsheet canvas healing, no audit sink outside local JSON artifacts, no automatic repository changes and no complete regression rerun.
+
+### 3.12 Visual Regression (Phase Prompt 025)
+- Added Chromium-only `tests/visual/spreadsheet-visual.spec.ts` with five scenarios: initial `.qa-app`, header/sample formatting, numeric-cell edit, reset and reload.
+- Uses viewport 1280x720, device scale factor 1, light color scheme, reduced motion, disabled screenshot animations and document-font readiness. Screenshots target the app or spreadsheet region without masks or large tolerances.
+- Added opt-in DOM difference probe (`VISUAL_DIFFERENCE_PROBE=1`) that changes the heading and compares against the initial baseline. It is skipped normally and never updates snapshots.
+- Scripts: `npm run test:visual` for comparison; `npm run test:visual:update` for baseline creation.
+- Actual result: `npx tsc --noEmit` passed. Baseline generation and comparison were blocked: 5 failed and 1 skipped because `http://localhost:5173/` returned `ERR_CONNECTION_REFUSED`; no baselines or genuine visual-difference evidence were generated. The Vite server was not restarted.
+- Baselines will be Chromium OS/browser-specific under `tests/visual/spreadsheet-visual.spec.ts-snapshots/` when run in the matching environment.
+
 ## 4. Revision History
 | Version | Date | Author | Description |
 | :--- | :--- | :--- | :--- |
@@ -91,3 +169,10 @@ This document records the architecture and implementation details for Phase 4A o
 | 1.4.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4B.4: toolbar and data integrity tests; BUG-001 and BUG-004 confirmed, BUG-003 observation |
 | 1.5.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4B.5: BUG-001 and BUG-004 fixed and retested, TC-034 added, full regression |
 | 1.6.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4B.6: framework quality review, formatting test, failure-evidence config, production bridge static check |
+| 1.7.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4C: JSON-driven formula scenarios, typed validated data loader, loader validation tests |
+| 1.8.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 4D: unit and per-browser Playwright projects, scaffold retired, cross-browser results, WebKit mouse-input compatibility finding |
+| 1.9.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 5A/5B: controlled fallback resolution contracts, JSON metadata validation, synthetic healing tests |
+| 2.0.0 | 2026-12-14 | Hariprasath Chinnadurai | Phase 5C: deterministic fallback confidence scoring and unit/browser integration tests |
+| 2.1.0 | 2026-12-17 | Hariprasath Chinnadurai | Phase 5D: page-object healing integration, audit reporting and focused demos |
+| 2.2.0 | 2026-12-17 | Hariprasath Chinnadurai | Phase Prompt 025: Chromium visual regression suite implemented; baseline generation blocked by unavailable dev server |
+| 2.1.0 | 2026-12-17 | Hariprasath Chinnadurai | Phase 5D: audit reporting and Load/Reset page-object healing integration |
