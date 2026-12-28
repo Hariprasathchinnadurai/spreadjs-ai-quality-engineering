@@ -23,6 +23,7 @@
     "test:visual:update": "node framework/cli/run-playwright.mjs visual:update",
     "test:security": "node framework/cli/run-playwright.mjs security",
     "test:performance": "node framework/cli/run-playwright.mjs performance",
+    "analyze:failures": "node --experimental-strip-types scripts/analyze-failures.ts",
     "report": "playwright show-report"
   },
   "devDependencies": {

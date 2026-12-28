@@ -24,7 +24,11 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. 'open: never' avoids blocking on a report server after failures. */
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    ['json', { outputFile: 'playwright-report/test-results.json' }],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
@@ -33,6 +37,8 @@ export default defineConfig({
     /* Keep traces and screenshots only for failed tests. */
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+      headless: false,
+  
   },
 
   webServer: [

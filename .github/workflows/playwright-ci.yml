@@ -60,3 +60,16 @@ jobs:
             evidence/healing-audits/
           if-no-files-found: ignore
           retention-days: 30
+
+      - name: Analyze Playwright failures read-only
+        if: ${{ !cancelled() }}
+        run: npm run analyze:failures
+
+      - name: Upload failure analysis
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-failure-analysis
+          path: evidence/failure-analysis/
+          if-no-files-found: ignore
+          retention-days: 30
