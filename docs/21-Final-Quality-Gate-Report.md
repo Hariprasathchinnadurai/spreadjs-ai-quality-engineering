@@ -2,9 +2,9 @@
 
 ## Document Control
 - **Document ID:** DOC-21-FINAL-QUALITY-GATE
-- **Version:** 1.0.0
+- **Version:** 1.1.0
 - **Author:** Hariprasath Chinnadurai
-- **Document Status:** Final evidence-based release assessment
+- **Document Status:** Final evidence-based release assessment; Stage 1 evidence reconciliation and Stage 2 CI configuration remediation applied
 
 ## 1. Executive Summary
 **Release-readiness decision: CONDITIONAL PASS**
@@ -29,7 +29,7 @@ Hosted GitHub Actions was not executed, so hosted CI success remains pending.
 |---|---:|---:|---:|---:|---:|---:|
 | Typecheck | — | — | — | — | — | 0 |
 | Production build | — | — | — | — | 4.65s final; 9.59s later final build | 0 |
-| Unit | 28 | 0 | 0 | 0 | 4.7s/5.9s | 0 |
+| Unit | 33 | 0 | 0 | 0 | Current fresh run: 1.7s | 0 |
 | Healing | 20 | 0 | 0 | 0 | 17.0s | 0 |
 | Chromium smoke | 6 | 0 | 0 | 0 | 26.4s prior | 0 |
 | Visual normal comparison | 5 | 0 | 1 | 0 | 25.5s | 0 |
@@ -39,6 +39,7 @@ Hosted GitHub Actions was not executed, so hosted CI success remains pending.
 | Firefox formula, one worker | 8 | 0 | 0 | 0 | 1.2m | 0 |
 | Firefox independent, one worker | 50 | 0 | 0 | 0 | 6.3m | 0 |
 | Supported Chromium/Firefox combined, 4 worker | 55 | 45 | 0 | 0 | 16.6m | 1 |
+| Post-remediation Chromium/Firefox, one worker | 100 | 0 | 0 | 0 | 9.0m | 0 |
 
 The visual probe exit 1 is intentionally not a normal suite failure. Its screenshot differs by 9354 pixels (0.03 ratio).
 
@@ -106,14 +107,14 @@ These are observations, not SLAs.
 ## 8. Standalone Execution
 - Typecheck: pass
 - Build: pass
-- Unit: 28/28 pass
+- Unit: 33/33 pass (current fresh run)
 - Smoke: 6/6 pass
 - Healing: 20/20 pass
 - Unit tests do not start a server.
 - Browser suites reuse 5173 if available.
 - Playwright preview server is stopped after security tests.
 - No AI, MCP or API key is required.
-- `npm test -- --list`: 164 tests in 15 files.
+- `npm test -- --list`: 169 tests in 16 files (current discovery inventory).
 - The `test` orchestration may include unit, browser, visual, security, performance and healing projects; it is a broad scope and not recommended for an isolated CI comparison run.
 
 ## 9. CI/CD
@@ -128,10 +129,15 @@ These are observations, not SLAs.
 
 GitHub-hosted execution remains pending. No hosted workflow success is claimed.
 
-## 10. Coverage and Test Counts
-The final `--list` inventory contains 164 test entries across 15 files. Unique project-specific scenarios and browser executions must be reconciled separately.
+Post-remediation local CI-style validation completed on the current configuration:
+- Playwright runs in headless mode in CI environments.
+- `npm run test:regression` passed 100/100 using one worker.
+- The workflow remains dependent on a successful GitHub-hosted run before hosted CI status can be changed.
 
-Browser regression inventory: 50 Chromium + 50 Firefox = 100 browser executions. Unit: 28. Healing: 20. Visual: 6 listed/5 normal pass/1 intentional skip. Security: 5. Performance: 5.
+## 10. Coverage and Test Counts
+The current `--list` inventory contains 169 test entries across 16 files. Unique project-specific scenarios and browser executions must be reconciled separately.
+
+Browser regression inventory: 50 Chromium + 50 Firefox = 100 browser executions. Unit: 33. Healing: 20. Visual: 6 listed/5 normal pass/1 intentional skip. Security: 5. Performance: 5. Total current discovery: 169.
 
 The designed requirements are not fully automated. RTM status remains evidence-based and no proposed or unrun requirement is marked PASS.
 

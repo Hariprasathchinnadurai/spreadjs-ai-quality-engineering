@@ -52,7 +52,7 @@
 3. Browser binaries verified installed (chromium-1259, firefox-1586, webkit-2405); no installation needed.
 4. Results (separate runs): unit 9/9 (2.0s); chromium 50/50 (1.6m); firefox 49/50 then 50/50 on full re-run (4.4m, 4.2m); webkit 23/50 (4.1m); combined `npx playwright test` 159 tests: 132 passed, 27 failed, 0 skipped (9.4m). 59 unique scenarios; 159 executions.
 5. Findings: Firefox - one non-reproducible context-teardown timeout (flaky / environment, passes 24/24 in isolation); WebKit - 27 mouse-driven tests fail because SpreadJS 19.2.6 ignores mouse input in Playwright's WebKit build on Windows (browser compatibility issue, evidence in `docs/17-Framework-Implementation.md` section 3.8); not skipped or masked.
-6. RTM (70 rows): 30 PASS, 1 FAIL (REQ-COMP-03 WebKit), 3 PARTIAL, 32 NOT RUN, 4 PROPOSED.
+6. **Historical RTM snapshot (Phase 4D):** 30 PASS, 1 FAIL (REQ-COMP-03 WebKit), 3 PARTIAL, 32 NOT RUN, 4 PROPOSED. This is preserved as phase evidence. Current reconciled counts are maintained in `docs/14-Requirement-Traceability-Matrix.md` Section 14.
 7. Open items: WebKit mouse-interaction coverage not achieved; production `window.GC` runtime verification still pending (manual: `npm run build`, `npx vite preview --port 4173`, `typeof window.GC`); BUG-002 regression test keeps its internal-DOM selector and timer fence (no supported alternative).
 8. Phase 4D status: Chromium and Firefox gates pass; the WebKit compatibility failure is documented, so the cross-browser gate is **not fully passed**.
 
@@ -122,13 +122,13 @@
 - CI workflow: `.github/workflows/playwright-ci.yml` runs on Ubuntu for push, pull request and manual trigger, with minimal `contents: read` permissions.
 - CI executes `npm ci`, Chromium/Firefox installation, typecheck, build, unit tests, supported Chromium/Firefox regression and security tests. It uploads HTML reports, failure evidence and healing audits.
 - Performance tests remain serial and local; visual snapshots remain local/Windows-specific and CI does not update them.
-- Verification performed: `npm run typecheck` exit 0, `npm run build` exit 0, `npm run test:unit` 28 passed exit 0, `npm run test:smoke` 6 passed exit 0 after server reuse, `npx playwright test --list` 144 tests in 13 files exit 0.
+- Verification performed at this historical phase: typecheck/build passed, unit/smoke counts were recorded at the time, and discovery produced 144 tests in 13 files in one earlier phase. These values are superseded by the current 33-unit / 169-entry inventory.
 - GitHub-hosted CI execution is not claimed until an actual workflow run completes.
 
 ## Completed Tasks (Phase 4C)
 1. JSON-driven formula scenarios (`test-data/formula-scenarios.json`, 11 scenarios) executed by `tests/functional/data-driven-formula.spec.ts` with real mouse/keyboard input and read-only adapter validation.
 2. Typed, runtime-validated data loader (`framework/utils/TestDataLoader.ts`) with 9 validation tests (`tests/unit/test-data-loader.spec.ts`).
-3. Newly passing requirement rows: REQ-CELL-06, REQ-CELL-07, REQ-CELL-12, REQ-FORM-07. RTM (70 rows): 28 PASS, 3 PARTIAL, 35 NOT RUN, 4 PROPOSED; the designed suite is not fully automated.
+3. Newly passing requirement rows: REQ-CELL-06, REQ-CELL-07, REQ-CELL-12, REQ-FORM-07. **Historical Phase 4C RTM snapshot:** 28 PASS, 3 PARTIAL, 35 NOT RUN, 4 PROPOSED. This is not the current reconciled count.
 4. Regression (Chromium): `npx tsc --noEmit` exit 0; `npm run build` exit 0; full suite 61 passed, 0 failed, 0 skipped (1.5m) = 59 project tests + 2 scaffold tests.
 5. Limitations: only row 2 is parameterized; numeric inputs only; undefined inputs (negative or non-numeric prices) are deliberately excluded pending documented expectations; the production `window.GC` runtime check from Phase 4B.6 is still pending.
 
@@ -137,7 +137,7 @@
 - Added a representative formatting-preservation test (6 cells, 3 properties; not complete formatting coverage).
 - Playwright config: `trace: 'retain-on-failure'`, `screenshot: 'only-on-failure'` (unexercised: no failure occurred); reports, traces and `/evidence/` are git-ignored.
 - Final regression (Chromium): `npx tsc --noEmit` exit 0; `npm run build` exit 0; **41 passed, 0 failed, 0 skipped (1.4m)** = 39 project tests + 2 scaffold tests.
-- Requirement coverage (RTM, 70 rows): 24 PASS, 3 PARTIAL, 39 NOT RUN, 4 PROPOSED. The designed suite is not fully automated.
+- **Historical Phase 4B.6 RTM snapshot:** 24 PASS, 3 PARTIAL, 39 NOT RUN, 4 PROPOSED. The designed suite was not fully automated at that phase.
 - **Pending:** runtime verification that `window.GC` is absent in the production build (static bundle inspection found no reference). Manual: `npm run build`, `npx vite preview --port 4173`, then `typeof window.GC` in the browser console (expected `"undefined"`).
 - **Phase 4B status:** COMPLETE for the applicable quality gates, with the pending production bridge runtime check recorded above.
 

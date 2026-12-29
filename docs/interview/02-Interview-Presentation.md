@@ -181,16 +181,16 @@
 
 ## Recommended visual
 - Data-driven scenario table or risk-to-technique map.
-- Clearly show that `70` designed cases is not the same as `164` discovery entries.
+- Clearly show that `70` designed cases is not the same as `169` discovery entries.
 
 ## Supporting evidence
 - [Data-driven specification](../../tests/functional/data-driven-formula.spec.ts)
 - [Formula JSON](../../test-data/formula-scenarios.json)
 - [Test Case Design](../13-Test-Case-Design.md)
-- Discovery evidence: latest run found **164 tests in 15 files**.
+- Discovery evidence: latest run found **169 tests in 16 files**.
 
 ## Speaker notes
-“Coverage means a designed test, an executable scenario and an execution status. The project also separates browser-specific executions from unique scenarios. The latest discovery inventory contains 164 entries, but that is not 164 independently designed TC cases.”
+“Coverage means a designed test, an executable scenario and an execution status. The project also separates browser-specific executions from unique scenarios. The latest discovery inventory contains 169 entries, but that is not 169 independently designed TC cases.”
 
 ## Duration
 - **55 seconds**
@@ -445,7 +445,7 @@
 
 ## Recommended visual
 - Defect evidence table and quality-gate scorecard:
-  - Unit: 28/28
+  - Unit: 33/33
   - Healing: 20/20
   - Smoke: 6/6 historical
   - Firefox: 50/50 one worker
@@ -528,7 +528,7 @@ npm test -- --list
 
 Show [Handbook](./01-Complete-Project-Handbook.md) or README and state:
 
-> “The latest discovery inventory is 164 entries across 15 files. This is discovery, not 164 tests that all passed.”
+> “The latest discovery inventory is 169 entries across 16 files. This is discovery, not 169 tests that all passed.”
 
 Open [Final Quality Gate Report](../21-Final-Quality-Gate-Report.md).
 
