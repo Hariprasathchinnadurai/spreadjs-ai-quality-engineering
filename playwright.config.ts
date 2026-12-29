@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-declare const process: { env: { CI?: string } };
+declare const process: { env: { CI?: string; HEADED?: string } };
 
 /**
  * Read environment variables from file.
@@ -37,7 +37,9 @@ export default defineConfig({
     /* Keep traces and screenshots only for failed tests. */
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-      headless: false,
+    // GitHub-hosted Ubuntu has no desktop session. Keep CI headless and allow
+    // local headed debugging with HEADED=1.
+    headless: process.env.CI ? true : process.env.HEADED !== '1',
   
   },
 

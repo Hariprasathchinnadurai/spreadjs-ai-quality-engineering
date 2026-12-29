@@ -12,6 +12,8 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      CI: true
 
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +45,7 @@ jobs:
         run: npm run test:security
 
       - name: Upload HTML report
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
@@ -51,7 +53,7 @@ jobs:
           retention-days: 30
 
       - name: Upload traces and screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-failure-evidence
@@ -62,11 +64,11 @@ jobs:
           retention-days: 30
 
       - name: Analyze Playwright failures read-only
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         run: npm run analyze:failures
 
       - name: Upload failure analysis
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: qa-failure-analysis

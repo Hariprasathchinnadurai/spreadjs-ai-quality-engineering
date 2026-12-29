@@ -197,12 +197,12 @@ Alternative approaches were direct locators in tests, API-only mutations or a ge
 - **Designed manual/formal test cases:** 70 (TC-001 through TC-070).
 - **Automated browser scenarios:** 50 unique scenarios in the Chromium/Firefox project set.
 - **Browser discovery entries:** 100 (50 Chromium + 50 Firefox).
-- **Unit discovery entries:** 28.
+- **Unit discovery entries (current):** 33.
 - **Healing discovery entries:** 20.
 - **Visual discovery entries:** 6.
 - **Security discovery entries:** 5.
 - **Performance discovery entries:** 5.
-- **Latest `npm test -- --list`:** 164 entries across 15 files.
+- **Latest `npm test -- --list`:** 169 entries across 16 files.
 - **Unique implementation tests:** 114; browser 50 are reused across two browser projects, creating 100 browser discovery entries.
 
 No complete regression suite was executed for this handbook. Discovery was executed only.
@@ -526,8 +526,8 @@ AI, MCP and API keys are not required. Hosted GitHub Actions execution remains p
 | Requirements/RTM rows | 70 |
 | Formal designed test cases | 70 |
 | Unique implementation tests | 114 |
-| Latest discovery entries | 164 in 15 files |
-| Unit discovery | 28 pass latest |
+| Latest discovery entries | 169 in 16 files |
+| Unit discovery | 33 pass current |
 | Browser unique scenarios | 50; 100 Chromium/Firefox discovery entries |
 | Healing | 20 pass |
 | Visual | 5 pass, 1 opt-in probe skipped in normal run |
@@ -537,15 +537,15 @@ AI, MCP and API keys are not required. Hosted GitHub Actions execution remains p
 
 The final quality gate is **Conditional Pass**: strict typecheck/build pass, unit/healing/smoke/security/performance pass, Chromium passes, independent Firefox passes 50/50 one worker, visual normal pass and hosted CI pending. The 4-worker Firefox run was not fully green because of setup/teardown instability. No direct assertion-failure evidence came from that run.
 
-Requirement status after historical reconciliation: 30 PASS, 1 FAIL (historical WebKit), 3 PARTIAL, 32 NOT RUN, 4 PROPOSED. Because statuses include historical browser scope and not every requirement has a dedicated passed test, requirement coverage must not be described as 30/70 fully automated product coverage. The browser-independent unit suite does not affect RTM requirement coverage directly.
+Current reconciled requirement status: 32 PASS, 4 PARTIAL, 24 NOT RUN, 4 PROPOSED, 2 OBSERVED, 3 BLOCKED and 1 FAIL across 70 RTM rows. Historical WebKit/phase counts remain separately documented. The browser-independent unit suite does not affect RTM requirement coverage directly.
 
 ## 14.1 Known inconsistencies
 
 1. `RTM section 3` says 47 requirements across 9 categories, but the reconciled matrix contains 70 rows across 10 categories.
-2. [PROJECT-STATUS.md](./PROJECT-STATUS.md) records discovery at 144 in 13 files at one phase, while the latest run recorded 164 in 15 files.
+2. [PROJECT-STATUS.md](./PROJECT-STATUS.md) records discovery at 144 in 13 files at one phase, while the latest run recorded 169 in 16 files.
 3. Historical status said visual baselines were blocked; later final evidence says 5 Chromium baselines passed normal comparison. Preserve both as different evidence phases.
-4. Chromium totals changed as tests/scaffolds were added or retired. Never combine 41/61 historical runs with the latest 164 inventory.
-5. The final quality gate says 28 unit tests; historical unit discovery at 9 before advanced unit suites is a partial phase result.
+4. Chromium totals changed as tests/scaffolds were added or retired. Never combine 41/61 historical runs with the latest 169 inventory.
+5. Unit discovery is currently 33; earlier 9/28-count reports are historical phase snapshots and must not be combined with the latest inventory.
 6. `PERF-OBS-01` uses bundle size and load observations, not an asserted SLA.
 7. Production/runtime bridge verification was originally pending and is now PASS in the security preview suite.
 
